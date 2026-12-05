@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#5b9387" />
+    <meta
+      name="description"
+      content="맑음 — 피부 고민을 기록하고, 관리 정보를 확인하고, 경험을 나누는 공간"
+    />
+    <title>맑음 · LifeData</title>
+    <link rel="icon" href="/image/선택페이지1.png" type="image/png" />
+    <link rel="stylesheet" href="/styles.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <div id="setup-notice" class="setup-notice" hidden>
+        Supabase 연결 전입니다. 화면을 둘러볼 수 있으며, 가입·저장은 설정 후
+        사용할 수 있어요.
+      </div>
+      <main id="app" tabindex="-1" aria-live="polite">
+        <p class="initial-loading">맑음을 준비하고 있어요.</p>
+      </main>
+      <nav id="navigation" class="bottom-nav" aria-label="주 메뉴" hidden></nav>
+      <div id="overlay" class="overlay" hidden></div>
+      <div id="toast" class="toast" role="status" hidden></div>
+    </div>
+  </body>
+</html>

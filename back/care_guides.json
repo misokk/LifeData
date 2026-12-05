@@ -1,0 +1,819 @@
+{
+  "schema_version": "1.0",
+  "language": "ko",
+  "source_checked_at": "2026-12-04",
+  "purpose": "비영리 교육용 피부질환별 일반 관리 정보 seed 데이터",
+  "review_status": "source_checked_not_clinician_reviewed",
+  "notice": "질환별 일반 정보이며 AI 분석 결과는 확정 진단이 아닙니다. 의료진의 진단과 치료를 대체하지 않습니다.",
+  "implementation_notes": [
+    "disease_id는 모델과 합의할 서비스 코드 예시입니다.",
+    "severity=unspecified는 원문에 중증도별 적용 조건이 명시되지 않았음을 뜻합니다. 모든 중증도에 적합하다는 의미가 아닙니다.",
+    "category와 tags는 검색 및 UI 분류를 위한 개발용 메타데이터이며 임상적으로 검증된 추천 규칙이 아닙니다.",
+    "scope=general은 출처의 일반 환자용 정보, facial_adult는 안면부 성인 중심 문헌의 관리 정보입니다.",
+    "약물명, 용량, 시술, 특수 목욕 및 습포 요법 등 의료진 지도가 필요한 치료 방법은 제외했습니다.",
+    "아토피 원문의 두창 백신 관련 특수 주의사항은 일반 일상 관리 범위를 벗어나 제외했습니다.",
+    "지루피부염은 2022년 논문의 일상 관리 내용이 제한적이어서 별도 2019년 비약물 관리 문헌을 보완 출처로 추가했습니다.",
+    "각 카드에 출처와 원문 링크를 표시하고, CC BY-NC 자료의 저자·제목·라이선스 링크·가공 사실을 함께 표시하세요. 전체 파일을 단일 자유이용 라이선스로 표시하지 마세요.",
+    "type이 consultation 또는 prompt_consultation인 경우 일반 관리 카드와 구별하여 진료 안내로 표시하세요."
+  ],
+  "diseases": [
+    {
+      "disease_id": "ACNE",
+      "name_ko": "여드름",
+      "name_en": "Acne"
+    },
+    {
+      "disease_id": "AD",
+      "name_ko": "아토피피부염",
+      "name_en": "Atopic dermatitis"
+    },
+    {
+      "disease_id": "PSO",
+      "name_ko": "건선",
+      "name_en": "Psoriasis"
+    },
+    {
+      "disease_id": "ROS",
+      "name_ko": "주사",
+      "name_en": "Rosacea"
+    },
+    {
+      "disease_id": "SD",
+      "name_ko": "지루피부염",
+      "name_en": "Seborrheic dermatitis"
+    }
+  ],
+  "sources": {
+    "NIAMS_ACNE": {
+      "source_name": "NIH / NIAMS",
+      "title": "Acne: Diagnosis, Treatment, and Steps to Take",
+      "url": "https://www.niams.nih.gov/health-topics/acne/diagnosis-treatment-and-steps-to-take",
+      "license": "Public Domain (NIAMS website text)",
+      "license_url": "https://www.niams.nih.gov/disclaimer",
+      "attribution": "미국 NIH 산하 NIAMS, Acne: Diagnosis, Treatment, and Steps to Take. 한국어 요약·재구성. NIAMS의 검수 또는 서비스 보증을 의미하지 않음."
+    },
+    "NIAMS_AD": {
+      "source_name": "NIH / NIAMS",
+      "title": "Atopic Dermatitis: Diagnosis, Treatment, and Steps to Take",
+      "url": "https://www.niams.nih.gov/health-topics/atopic-dermatitis/diagnosis-treatment-and-steps-to-take",
+      "license": "Public Domain (NIAMS website text)",
+      "license_url": "https://www.niams.nih.gov/disclaimer",
+      "attribution": "미국 NIH 산하 NIAMS, Atopic Dermatitis: Diagnosis, Treatment, and Steps to Take. 한국어 요약·재구성. NIAMS의 검수 또는 서비스 보증을 의미하지 않음."
+    },
+    "NIAMS_PSO": {
+      "source_name": "NIH / NIAMS",
+      "title": "Psoriasis: Diagnosis, Treatment, and Steps to Take",
+      "url": "https://www.niams.nih.gov/health-topics/psoriasis/diagnosis-treatment-and-steps-to-take",
+      "license": "Public Domain (NIAMS website text)",
+      "license_url": "https://www.niams.nih.gov/disclaimer",
+      "attribution": "미국 NIH 산하 NIAMS, Psoriasis: Diagnosis, Treatment, and Steps to Take. 한국어 요약·재구성. NIAMS의 검수 또는 서비스 보증을 의미하지 않음."
+    },
+    "NIAMS_ROS": {
+      "source_name": "NIH / NIAMS",
+      "title": "Rosacea: Diagnosis, Treatment, and Steps to Take",
+      "url": "https://www.niams.nih.gov/health-topics/rosacea/diagnosis-treatment-and-steps-to-take",
+      "license": "Public Domain (NIAMS website text)",
+      "license_url": "https://www.niams.nih.gov/disclaimer",
+      "attribution": "미국 NIH 산하 NIAMS, Rosacea: Diagnosis, Treatment, and Steps to Take. 한국어 요약·재구성. NIAMS의 검수 또는 서비스 보증을 의미하지 않음."
+    },
+    "SD_REVIEW_2022": {
+      "source_name": "Dall’Oglio et al. (2022)",
+      "title": "An Overview of the Diagnosis and Management of Seborrheic Dermatitis",
+      "authors": [
+        "Federica Dall’Oglio",
+        "Maria Rita Nasca",
+        "Carlo Gerbino",
+        "Giuseppe Micali"
+      ],
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9365318/",
+      "doi": "10.2147/CCID.S284671",
+      "license": "CC BY-NC 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-nc/3.0/",
+      "attribution": "© 2022 Dall’Oglio et al., An Overview of the Diagnosis and Management of Seborrheic Dermatitis, CC BY-NC 3.0. 한국어 요약·재구성, 비상업적 이용에 한함."
+    },
+    "SD_SKINCARE_2019": {
+      "source_name": "Piquero-Casals et al. (2019)",
+      "title": "Topical Non-Pharmacological Treatment for Facial Seborrheic Dermatitis",
+      "authors": [
+        "Jaime Piquero-Casals",
+        "Doris Hexsel",
+        "Juan Francisco Mir-Bonafé",
+        "Eduardo Rozas-Muñoz"
+      ],
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6704200/",
+      "license": "CC BY-NC 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+      "attribution": "Piquero-Casals et al. (2019), Topical Non-Pharmacological Treatment for Facial Seborrheic Dermatitis, CC BY-NC 4.0. 한국어 요약·재구성, 비상업적 이용에 한함.",
+      "role": "보완 출처: 기존 2022년 논문에 부족한 일상 피부 관리 항목을 보충한 문헌 고찰"
+    }
+  },
+  "care_guides": [
+    {
+      "id": "ACNE_01",
+      "disease_id": "ACNE",
+      "category": "세안",
+      "title": "부드럽게 세안하기",
+      "content": "아침과 저녁, 격한 운동 후에는 순한 세안제로 피부를 씻고 미지근한 물로 헹구세요. 강한 비누, 수렴제, 거친 스크럽 도구는 피하세요.",
+      "tags": [
+        "세안",
+        "피부 자극"
+      ],
+      "severity": "unspecified",
+      "type": "self_care",
+      "scope": "general",
+      "source_id": "NIAMS_ACNE",
+      "source_section": "Living With Acne",
+      "source_url": "https://www.niams.nih.gov/health-topics/acne/diagnosis-treatment-and-steps-to-take"
+    },
+    {
+      "id": "ACNE_02",
+      "disease_id": "ACNE",
+      "category": "생활습관",
+      "title": "머리카락 청결 유지",
+      "content": "정기적으로 머리를 감으세요. 특히 머리카락에 유분이 많은 경우 신경 써 주세요.",
+      "tags": [
+        "두피",
+        "유분"
+      ],
+      "severity": "unspecified",
+      "type": "self_care",
+      "scope": "general",
+      "source_id": "NIAMS_ACNE",
+      "source_section": "Living With Acne",
+      "source_url": "https://www.niams.nih.gov/health-topics/acne/diagnosis-treatment-and-steps-to-take"
+    },
+    {
+      "id": "ACNE_03",
+      "disease_id": "ACNE",
+      "category": "주의사항",
+      "title": "병변을 짜거나 만지지 않기",
+      "content": "병변을 문지르거나 만지지 말고, 짜거나 뜯지 마세요. 흉터나 색소침착이 생길 수 있습니다.",
+      "tags": [
+        "병변",
+        "흉터"
+      ],
+      "severity": "unspecified",
+      "type": "self_care",
+      "scope": "general",
+      "source_id": "NIAMS_ACNE",
+      "source_section": "Living With Acne",
+      "source_url": "https://www.niams.nih.gov/health-topics/acne/diagnosis-treatment-and-steps-to-take"
+    },
+    {
+      "id": "ACNE_04",
+      "disease_id": "ACNE",
+      "category": "생활습관",
+      "title": "면도 시 피부 보호",
+      "content": "면도가 필요할 때는 날이 잘 드는 면도기를 사용하고, 비누와 물로 털을 부드럽게 한 뒤 면도 크림을 바르세요. 병변이 베이지 않도록 조심하세요.",
+      "tags": [
+        "면도"
+      ],
+      "severity": "unspecified",
+      "type": "self_care",
+      "scope": "general",
+      "source_id": "NIAMS_ACNE",
+      "source_section": "Living With Acne",
+      "source_url": "https://www.niams.nih.gov/health-topics/acne/diagnosis-treatment-and-steps-to-take"
+    },
+    {
+      "id": "ACNE_05",
+      "disease_id": "ACNE",
+      "category": "자외선",
+      "title": "햇볕으로부터 피부 보호",
+      "content": "자외선 차단제를 사용하고 일광화상과 태닝을 피하세요. 일부 여드름 치료제는 일광화상에 더 취약하게 만들 수 있습니다.",
+      "tags": [
+        "자외선"
+      ],
+      "severity": "unspecified",
+      "type": "self_care",
+      "scope": "general",
+      "source_id": "NIAMS_ACNE",
+      "source_section": "Living With Acne",
+      "source_url": "https://www.niams.nih.gov/health-topics/acne/diagnosis-treatment-and-steps-to-take"
+    },
+    {
+      "id": "ACNE_06",
+      "disease_id": "ACNE",
+      "category": "화장품",
+      "title": "모공을 막지 않는 제품 선택",
+      "content": "오일 프리 및 논코메도제닉 표시가 있는 화장품과 헤어 제품을 선택하세요. 이러한 제품도 일부 사람에게는 여드름을 악화시킬 수 있습니다.",
+      "tags": [
+        "화장품",
+        "유분"
+      ],
+      "severity": "unspecified",
+      "type": "self_care",
+      "scope": "general",
+      "source_id": "NIAMS_ACNE",
+      "source_section": "Living With Acne",
+      "source_url": "https://www.niams.nih.gov/health-topics/acne/diagnosis-treatment-and-steps-to-take"
+    },
+    {
+      "id": "ACNE_07",
+      "disease_id": "ACNE",
+      "category": "정서 지원",
+      "title": "피부 고민으로 힘들 때 상담",
+      "content": "여드름 때문에 창피함이나 불안을 느낀다면 의료진과 상의하세요.",
+      "tags": [
+        "스트레스",
+        "불안"
+      ],
+      "severity": "unspecified",
+      "type": "consultation",
+      "scope": "general",
+      "source_id": "NIAMS_ACNE",
+      "source_section": "Living With Acne",
+      "source_url": "https://www.niams.nih.gov/health-topics/acne/diagnosis-treatment-and-steps-to-take"
+    },
+    {
+      "id": "AD_01",
+      "disease_id": "AD",
+      "category": "목욕",
+      "title": "미지근한 물로 목욕하기",
+      "content": "피부가 지나치게 건조해지지 않도록 미지근한 물로 목욕하세요. 원문에서는 하루 한 번 이하의 목욕을 권장합니다.",
+      "tags": [
+        "건조함",
+        "목욕"
+      ],
+      "severity": "unspecified",
+      "type": "self_care",
+      "scope": "general",
+      "source_id": "NIAMS_AD",
+      "source_section": "Living With Atopic Dermatitis",
+      "source_url": "https://www.niams.nih.gov/health-topics/atopic-dermatitis/diagnosis-treatment-and-steps-to-take"
+    },
+    {
+      "id": "AD_02",
+      "disease_id": "AD",
+      "category": "세안",
+      "title": "순하고 향이 없는 세정제 선택",
+      "content": "향이 없는 순한 비누나 비누 성분이 아닌 세정제를 사용하세요.",
+      "tags": [
+        "피부 자극",
+        "세안"
+      ],
+      "severity": "unspecified",
+      "type": "self_care",
+      "scope": "general",
+      "source_id": "NIAMS_AD",
+      "source_section": "Living With Atopic Dermatitis",
+      "source_url": "https://www.niams.nih.gov/health-topics/atopic-dermatitis/diagnosis-treatment-and-steps-to-take"
+    },
+    {
+      "id": "AD_03",
+      "disease_id": "AD",
+      "category": "보습",
+      "title": "목욕 직후 보습하기",
+      "content": "목욕 후 피부를 문지르지 말고 가볍게 두드려 물기를 제거하세요. 피부가 완전히 마르기 전에 보습제를 발라 수분을 유지하세요.",
+      "tags": [
+        "건조함",
+        "보습"
+      ],
+      "severity": "unspecified",
+      "type": "self_care",
+      "scope": "general",
+      "source_id": "NIAMS_AD",
+      "source_section": "Living With Atopic Dermatitis",
+      "source_url": "https://www.niams.nih.gov/health-topics/atopic-dermatitis/diagnosis-treatment-and-steps-to-take"
+    },
+    {
+      "id": "AD_04",
+      "disease_id": "AD",
+      "category": "보습",
+      "title": "크림 또는 연고형 보습제 선택",
+      "content": "크림이나 연고 형태의 보습제를 사용하세요. 물이나 알코올 함량이 높은 로션은 따가움을 일으킬 수 있어 피하는 것이 좋습니다.",
+      "tags": [
+        "건조함",
+        "보습",
+        "따가움"
+      ],
+      "severity": "unspecified",
+      "type": "self_care",
+      "scope": "general",
+      "source_id": "NIAMS_AD",
+      "source_section": "Living With Atopic Dermatitis",
+      "source_url": "https://www.niams.nih.gov/health-topics/atopic-dermatitis/diagnosis-treatment-and-steps-to-take"
+    },
+    {
+      "id": "AD_05",
+      "disease_id": "AD",
+      "category": "생활습관",
+      "title": "거친 옷과 자극 물질 피하기",
+      "content": "양모처럼 거친 옷감이나 피부에 자극을 주는 물질로부터 피부를 보호하세요.",
+      "tags": [
+        "피부 자극"
+      ],
+      "severity": "unspecified",
+      "type": "self_care",
+      "scope": "general",
+      "source_id": "NIAMS_AD",
+      "source_section": "Living With Atopic Dermatitis",
+      "source_url": "https://www.niams.nih.gov/health-topics/atopic-dermatitis/diagnosis-treatment-and-steps-to-take"
+    },
+    {
+      "id": "AD_06",
+      "disease_id": "AD",
+      "category": "주의사항",
+      "title": "긁거나 문지르지 않기",
+      "content": "긁거나 문지르면 염증과 가려움이 심해질 수 있습니다. 어린이는 손톱을 짧게 유지하면 긁는 행동으로 인한 손상을 줄이는 데 도움이 됩니다.",
+      "tags": [
+        "가려움",
+        "피부 손상"
+      ],
+      "severity": "unspecified",
+      "type": "self_care",
+      "scope": "general",
+      "source_id": "NIAMS_AD",
+      "source_section": "Living With Atopic Dermatitis",
+      "source_url": "https://www.niams.nih.gov/health-topics/atopic-dermatitis/diagnosis-treatment-and-steps-to-take"
+    },
+    {
+      "id": "AD_07",
+      "disease_id": "AD",
+      "category": "생활환경",
+      "title": "실내 온도와 습도 관리",
+      "content": "집 안을 서늘하고 일정한 온도와 습도로 유지하고 몸이 지나치게 뜨거워지는 상황을 피하세요. 증상 악화를 줄이는 데 도움이 될 수 있습니다.",
+      "tags": [
+        "온도",
+        "습도"
+      ],
+      "severity": "unspecified",
+      "type": "self_care",
+      "scope": "general",
+      "source_id": "NIAMS_AD",
+      "source_section": "Living With Atopic Dermatitis",
+      "source_url": "https://www.niams.nih.gov/health-topics/atopic-dermatitis/diagnosis-treatment-and-steps-to-take"
+    },
+    {
+      "id": "AD_08",
+      "disease_id": "AD",
+      "category": "생활습관",
+      "title": "스트레스 관리",
+      "content": "긴장을 완화하는 방법을 활용하고 가족, 친구, 의료진 또는 지원 모임의 도움을 받아보세요. 스트레스 관리가 증상 악화 가능성을 줄이는 데 도움이 될 수 있습니다.",
+      "tags": [
+        "스트레스"
+      ],
+      "severity": "unspecified",
+      "type": "self_care",
+      "scope": "general",
+      "source_id": "NIAMS_AD",
+      "source_section": "Living With Atopic Dermatitis",
+      "source_url": "https://www.niams.nih.gov/health-topics/atopic-dermatitis/diagnosis-treatment-and-steps-to-take"
+    },
+    {
+      "id": "AD_09",
+      "disease_id": "AD",
+      "category": "진료 안내",
+      "title": "음식 알레르기 의심 시 상담",
+      "content": "특정 음식에 대한 알레르기가 의심된다면 의료진과 상의하세요.",
+      "tags": [
+        "음식",
+        "알레르기"
+      ],
+      "severity": "unspecified",
+      "type": "consultation",
+      "scope": "general",
+      "source_id": "NIAMS_AD",
+      "source_section": "Living With Atopic Dermatitis",
+      "source_url": "https://www.niams.nih.gov/health-topics/atopic-dermatitis/diagnosis-treatment-and-steps-to-take"
+    },
+    {
+      "id": "AD_10",
+      "disease_id": "AD",
+      "category": "진료 안내",
+      "title": "가려움으로 잠들기 어려울 때",
+      "content": "가려움과 긁는 행동 때문에 본인이나 자녀의 수면이 방해된다면 증상을 더 잘 조절할 방법을 의료진과 상의하세요.",
+      "tags": [
+        "수면",
+        "가려움"
+      ],
+      "severity": "unspecified",
+      "type": "consultation",
+      "scope": "general",
+      "source_id": "NIAMS_AD",
+      "source_section": "Living With Atopic Dermatitis",
+      "source_url": "https://www.niams.nih.gov/health-topics/atopic-dermatitis/diagnosis-treatment-and-steps-to-take"
+    },
+    {
+      "id": "AD_11",
+      "disease_id": "AD",
+      "category": "정서 지원",
+      "title": "정서적 어려움에 도움받기",
+      "content": "질환으로 부담감, 창피함 또는 불안을 느낀다면 정신건강 전문가의 상담을 받아보세요.",
+      "tags": [
+        "불안"
+      ],
+      "severity": "unspecified",
+      "type": "consultation",
+      "scope": "general",
+      "source_id": "NIAMS_AD",
+      "source_section": "Living With Atopic Dermatitis",
+      "source_url": "https://www.niams.nih.gov/health-topics/atopic-dermatitis/diagnosis-treatment-and-steps-to-take"
+    },
+    {
+      "id": "PSO_01",
+      "disease_id": "PSO",
+      "category": "보습",
+      "title": "피부의 수분 유지",
+      "content": "미지근한 물로 목욕하고 오일이 첨가된 순한 비누를 사용하세요. 목욕 후 피부에 물기가 남아 있을 때 충분한 보습제를 바르세요.",
+      "tags": [
+        "건조함",
+        "보습"
+      ],
+      "severity": "unspecified",
+      "type": "self_care",
+      "scope": "general",
+      "source_id": "NIAMS_PSO",
+      "source_section": "Living With Psoriasis",
+      "source_url": "https://www.niams.nih.gov/health-topics/psoriasis/diagnosis-treatment-and-steps-to-take"
+    },
+    {
+      "id": "PSO_02",
+      "disease_id": "PSO",
+      "category": "생활습관",
+      "title": "건강한 체중 유지",
+      "content": "비만은 건선 증상을 악화시킬 수 있으므로 건강한 체중을 유지하는 것이 좋습니다.",
+      "tags": [
+        "체중"
+      ],
+      "severity": "unspecified",
+      "type": "self_care",
+      "scope": "general",
+      "source_id": "NIAMS_PSO",
+      "source_section": "Living With Psoriasis",
+      "source_url": "https://www.niams.nih.gov/health-topics/psoriasis/diagnosis-treatment-and-steps-to-take"
+    },
+    {
+      "id": "PSO_03",
+      "disease_id": "PSO",
+      "category": "식습관",
+      "title": "균형 잡힌 식사",
+      "content": "건강한 식사를 유지하세요. 여러 연구에서 지중해식 식단이 건선 관리에 도움이 될 가능성을 보고했습니다.",
+      "tags": [
+        "식습관"
+      ],
+      "severity": "unspecified",
+      "type": "self_care",
+      "scope": "general",
+      "source_id": "NIAMS_PSO",
+      "source_section": "Living With Psoriasis",
+      "source_url": "https://www.niams.nih.gov/health-topics/psoriasis/diagnosis-treatment-and-steps-to-take"
+    },
+    {
+      "id": "PSO_04",
+      "disease_id": "PSO",
+      "category": "생활습관",
+      "title": "흡연 중이라면 금연 상담",
+      "content": "흡연량이 많을수록 증상이 심해지는 경향이 보고되었습니다. 흡연 중이라면 의료진과 금연 계획을 세워 보세요.",
+      "tags": [
+        "흡연"
+      ],
+      "severity": "unspecified",
+      "type": "consultation",
+      "scope": "general",
+      "source_id": "NIAMS_PSO",
+      "source_section": "Living With Psoriasis",
+      "source_url": "https://www.niams.nih.gov/health-topics/psoriasis/diagnosis-treatment-and-steps-to-take"
+    },
+    {
+      "id": "PSO_05",
+      "disease_id": "PSO",
+      "category": "생활습관",
+      "title": "과도한 음주 피하기",
+      "content": "일부 연구에서는 과도한 음주가 건선 증상을 악화시킬 수 있다고 보고했습니다. 음주량을 줄이세요.",
+      "tags": [
+        "음주"
+      ],
+      "severity": "unspecified",
+      "type": "self_care",
+      "scope": "general",
+      "source_id": "NIAMS_PSO",
+      "source_section": "Living With Psoriasis",
+      "source_url": "https://www.niams.nih.gov/health-topics/psoriasis/diagnosis-treatment-and-steps-to-take"
+    },
+    {
+      "id": "PSO_06",
+      "disease_id": "PSO",
+      "category": "진료 안내",
+      "title": "햇빛 노출은 의료진과 상의",
+      "content": "제한적인 햇빛 노출은 증상 완화에 도움이 될 수 있지만 지나친 노출은 악화시킬 수 있습니다. 노출 방법은 의료진에게 상담하세요.",
+      "tags": [
+        "자외선"
+      ],
+      "severity": "unspecified",
+      "type": "consultation",
+      "scope": "general",
+      "source_id": "NIAMS_PSO",
+      "source_section": "Living With Psoriasis",
+      "source_url": "https://www.niams.nih.gov/health-topics/psoriasis/diagnosis-treatment-and-steps-to-take"
+    },
+    {
+      "id": "PSO_07",
+      "disease_id": "PSO",
+      "category": "생활습관",
+      "title": "나만의 악화 요인 파악",
+      "content": "스트레스, 추운 날씨, 피부 손상, 일부 약물, 감염 등이 악화 요인이 될 수 있습니다. 자신에게 해당하는 요인을 파악해 피하도록 하세요.",
+      "tags": [
+        "스트레스",
+        "추위",
+        "피부 손상",
+        "악화 요인"
+      ],
+      "severity": "unspecified",
+      "type": "self_care",
+      "scope": "general",
+      "source_id": "NIAMS_PSO",
+      "source_section": "Living With Psoriasis",
+      "source_url": "https://www.niams.nih.gov/health-topics/psoriasis/diagnosis-treatment-and-steps-to-take"
+    },
+    {
+      "id": "PSO_08",
+      "disease_id": "PSO",
+      "category": "정서 지원",
+      "title": "지지 모임과 전문가의 도움",
+      "content": "외모 변화로 위축되거나 불안·우울을 느낄 수 있습니다. 지원 모임 또는 정신건강 전문가의 도움을 받는 것이 질환에 대처하는 데 도움이 될 수 있습니다.",
+      "tags": [
+        "불안",
+        "우울"
+      ],
+      "severity": "unspecified",
+      "type": "consultation",
+      "scope": "general",
+      "source_id": "NIAMS_PSO",
+      "source_section": "Living With Psoriasis",
+      "source_url": "https://www.niams.nih.gov/health-topics/psoriasis/diagnosis-treatment-and-steps-to-take"
+    },
+    {
+      "id": "ROS_01",
+      "disease_id": "ROS",
+      "category": "생활습관",
+      "title": "악화 요인 기록하기",
+      "content": "증상이 심해졌을 때의 상황을 기록하여 본인에게 해당하는 악화 요인을 찾으세요. 사람마다 유발 요인이 다릅니다.",
+      "tags": [
+        "악화 요인"
+      ],
+      "severity": "unspecified",
+      "type": "self_care",
+      "scope": "general",
+      "source_id": "NIAMS_ROS",
+      "source_section": "Living With Rosacea",
+      "source_url": "https://www.niams.nih.gov/health-topics/rosacea/diagnosis-treatment-and-steps-to-take"
+    },
+    {
+      "id": "ROS_02",
+      "disease_id": "ROS",
+      "category": "생활환경",
+      "title": "환경 및 활동 요인 확인",
+      "content": "햇빛, 정서적 스트레스, 더위나 추위, 강한 바람, 격한 운동, 뜨거운 목욕은 흔한 악화 요인입니다. 본인에게 영향을 주는 요인을 파악하세요.",
+      "tags": [
+        "온도",
+        "스트레스",
+        "운동",
+        "자외선"
+      ],
+      "severity": "unspecified",
+      "type": "self_care",
+      "scope": "general",
+      "source_id": "NIAMS_ROS",
+      "source_section": "Living With Rosacea",
+      "source_url": "https://www.niams.nih.gov/health-topics/rosacea/diagnosis-treatment-and-steps-to-take"
+    },
+    {
+      "id": "ROS_03",
+      "disease_id": "ROS",
+      "category": "식습관",
+      "title": "음식과 음료의 영향 확인",
+      "content": "술, 매운 음식, 온도가 높은 음식이나 음료가 증상을 악화시키는지 확인하세요. 모든 사람에게 같은 요인이 작용하는 것은 아닙니다.",
+      "tags": [
+        "음주",
+        "매운 음식",
+        "뜨거운 음식"
+      ],
+      "severity": "unspecified",
+      "type": "self_care",
+      "scope": "general",
+      "source_id": "NIAMS_ROS",
+      "source_section": "Living With Rosacea",
+      "source_url": "https://www.niams.nih.gov/health-topics/rosacea/diagnosis-treatment-and-steps-to-take"
+    },
+    {
+      "id": "ROS_04",
+      "disease_id": "ROS",
+      "category": "세안",
+      "title": "민감한 피부용 세정제 사용",
+      "content": "민감성 피부에 적합한 세안제를 사용하고 꾸준히 보습하세요. 각질 제거제와 알코올 함유 제품은 피하세요.",
+      "tags": [
+        "피부 자극",
+        "보습",
+        "세안"
+      ],
+      "severity": "unspecified",
+      "type": "self_care",
+      "scope": "general",
+      "source_id": "NIAMS_ROS",
+      "source_section": "Living With Rosacea",
+      "source_url": "https://www.niams.nih.gov/health-topics/rosacea/diagnosis-treatment-and-steps-to-take"
+    },
+    {
+      "id": "ROS_05",
+      "disease_id": "ROS",
+      "category": "자외선",
+      "title": "매일 얼굴 자외선 차단하기",
+      "content": "얼굴용 SPF 30 이상의 자외선 차단제를 매일 사용하세요.",
+      "tags": [
+        "자외선"
+      ],
+      "severity": "unspecified",
+      "type": "self_care",
+      "scope": "general",
+      "source_id": "NIAMS_ROS",
+      "source_section": "Living With Rosacea",
+      "source_url": "https://www.niams.nih.gov/health-topics/rosacea/diagnosis-treatment-and-steps-to-take"
+    },
+    {
+      "id": "ROS_06",
+      "disease_id": "ROS",
+      "category": "진료 안내",
+      "title": "눈의 충혈이나 화끈거림 확인",
+      "content": "눈이 충혈되거나 화끈거리는 등 눈 자극 증상이 나타나면 즉시 의료진의 진료를 받으세요. 치료하지 않으면 시력 문제가 생길 수 있습니다.",
+      "tags": [
+        "눈 자극",
+        "충혈"
+      ],
+      "severity": "unspecified",
+      "type": "prompt_consultation",
+      "scope": "general",
+      "source_id": "NIAMS_ROS",
+      "source_section": "Living With Rosacea",
+      "source_url": "https://www.niams.nih.gov/health-topics/rosacea/diagnosis-treatment-and-steps-to-take"
+    },
+    {
+      "id": "ROS_07",
+      "disease_id": "ROS",
+      "category": "정서 지원",
+      "title": "정서적 어려움이 생기면 도움받기",
+      "content": "주사로 인해 사회생활에 어려움이 생기거나 불안·우울을 경험한다면 정신건강 전문가 또는 온·오프라인 지원 모임의 도움을 받아보세요.",
+      "tags": [
+        "불안",
+        "우울"
+      ],
+      "severity": "unspecified",
+      "type": "consultation",
+      "scope": "general",
+      "source_id": "NIAMS_ROS",
+      "source_section": "Living With Rosacea",
+      "source_url": "https://www.niams.nih.gov/health-topics/rosacea/diagnosis-treatment-and-steps-to-take"
+    },
+    {
+      "id": "SD_01",
+      "disease_id": "SD",
+      "category": "생활환경",
+      "title": "추운 날씨와 낮은 습도에 유의",
+      "content": "겨울철 낮은 기온과 습도는 지루피부염 발생에 영향을 줄 수 있는 환경 요인입니다.",
+      "tags": [
+        "추위",
+        "습도"
+      ],
+      "severity": "unspecified",
+      "type": "education",
+      "scope": "general",
+      "source_id": "SD_REVIEW_2022",
+      "source_section": "Introduction",
+      "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9365318/"
+    },
+    {
+      "id": "SD_02",
+      "disease_id": "SD",
+      "category": "피부 관리",
+      "title": "적절한 피부 관리 제품 활용",
+      "content": "적절히 선택된 화장품을 보조적으로 사용하면 치료 결과에 도움이 될 수 있습니다. 피부 관리 제품의 선택은 의료진과 상의하세요.",
+      "tags": [
+        "화장품"
+      ],
+      "severity": "unspecified",
+      "type": "consultation",
+      "scope": "general",
+      "source_id": "SD_REVIEW_2022",
+      "source_section": "Abstract; Conclusions",
+      "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9365318/"
+    },
+    {
+      "id": "SD_03",
+      "disease_id": "SD",
+      "category": "질환 이해",
+      "title": "장기적인 관리의 필요성",
+      "content": "지루피부염은 만성 질환이므로 치료 후 완전히 없어지는 것이 쉽지 않을 수 있습니다.",
+      "tags": [
+        "재발"
+      ],
+      "severity": "unspecified",
+      "type": "education",
+      "scope": "general",
+      "source_id": "SD_REVIEW_2022",
+      "source_section": "Conclusions",
+      "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9365318/"
+    },
+    {
+      "id": "SD_04",
+      "disease_id": "SD",
+      "category": "세안",
+      "title": "순한 세정제로 얼굴 씻기",
+      "content": "순한 비누 대체 세정제로 아침과 저녁에 얼굴을 씻으세요. 증상이 악화된 시기에도 동일한 세안 방법을 유지하도록 제안합니다.",
+      "tags": [
+        "세안",
+        "피부 자극"
+      ],
+      "severity": "unspecified",
+      "type": "self_care",
+      "scope": "facial_adult",
+      "source_id": "SD_SKINCARE_2019",
+      "source_section": "Skincare Routine for FSD Patients; Table 3",
+      "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6704200/"
+    },
+    {
+      "id": "SD_05",
+      "disease_id": "SD",
+      "category": "보습",
+      "title": "피부 유형에 맞는 가벼운 보습 제품",
+      "content": "가벼운 크림이나 젤 형태의 피부 관리 제품을 사용하세요. 유분이 많은 피부에는 젤이 더 적합할 수 있습니다.",
+      "tags": [
+        "보습",
+        "유분"
+      ],
+      "severity": "unspecified",
+      "type": "self_care",
+      "scope": "facial_adult",
+      "source_id": "SD_SKINCARE_2019",
+      "source_section": "Skincare Routine for FSD Patients; Table 3; Functional Ingredients",
+      "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6704200/"
+    },
+    {
+      "id": "SD_06",
+      "disease_id": "SD",
+      "category": "자외선",
+      "title": "가벼운 제형의 자외선 차단제",
+      "content": "논문은 아침에 수성 제형의 SPF 50+ 자외선 차단제 사용을 제안합니다.",
+      "tags": [
+        "자외선"
+      ],
+      "severity": "unspecified",
+      "type": "self_care",
+      "scope": "facial_adult",
+      "source_id": "SD_SKINCARE_2019",
+      "source_section": "Skincare Routine for FSD Patients; Table 3",
+      "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6704200/"
+    },
+    {
+      "id": "SD_07",
+      "disease_id": "SD",
+      "category": "화장품",
+      "title": "화장품은 가볍게 사용하고 저녁에 제거",
+      "content": "화장이 필요하다면 모공을 막지 않고 피부에 잘 맞는 제품을 얇게 사용하세요. 저녁에는 미셀라 워터로 화장을 제거한 뒤 순한 세정제로 씻으세요.",
+      "tags": [
+        "화장품",
+        "세안"
+      ],
+      "severity": "unspecified",
+      "type": "self_care",
+      "scope": "facial_adult",
+      "source_id": "SD_SKINCARE_2019",
+      "source_section": "Skincare Routine for FSD Patients; Table 3",
+      "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6704200/"
+    },
+    {
+      "id": "SD_08",
+      "disease_id": "SD",
+      "category": "생활습관",
+      "title": "스트레스와 재발 요인 관리",
+      "content": "스트레스와 겨울철 환경은 증상을 악화시킬 수 있습니다. 자신에게 해당하는 재발 요인을 줄이는 것이 좋습니다.",
+      "tags": [
+        "스트레스",
+        "추위",
+        "악화 요인"
+      ],
+      "severity": "unspecified",
+      "type": "self_care",
+      "scope": "facial_adult",
+      "source_id": "SD_SKINCARE_2019",
+      "source_section": "Introduction; Table 1",
+      "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6704200/"
+    },
+    {
+      "id": "SD_09",
+      "disease_id": "SD",
+      "category": "질환 이해",
+      "title": "피부 관리는 치료를 보완하는 역할",
+      "content": "적절한 피부 관리 제품은 치료에 도움이 될 수 있지만 부적절한 제품은 증상을 악화시킬 수 있습니다. 치료 방법은 질환의 정도와 기존 치료를 고려하여 결정해야 합니다.",
+      "tags": [
+        "화장품",
+        "재발"
+      ],
+      "severity": "unspecified",
+      "type": "education",
+      "scope": "facial_adult",
+      "source_id": "SD_SKINCARE_2019",
+      "source_section": "Conclusions",
+      "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6704200/"
+    }
+  ]
+}
