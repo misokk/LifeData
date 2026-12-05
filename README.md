@@ -2,7 +2,7 @@
 
 피부 상태를 기록하고, 질환별 관리 정보를 확인하며, 비슷한 고민을 가진 사람들과 소통하는 모바일 중심 웹서비스입니다. 문진과 사진 입력부터 결과 조회, 커뮤니티, 실시간 채팅까지 하나의 웹 화면에서 이용할 수 있습니다.
 
-> 현재 피부 분석은 실제 AI 모델을 연결하기 전의 **Mock 응답**입니다. 입력 사진과 관계없이 정해진 예시 결과를 반환하며, 실제 진단을 수행하지 않습니다. Mock 결과는 사용자 매칭에서 제외됩니다.
+> `feat/ai-integration`은 전달받은 DenseNet ONNX 모델을 연결한 로컬 테스트 브랜치입니다. 사진 기반 참고 분류이며 확정 진단이 아닙니다. 모델은 합성 이미지로 학습되었으며 실제 촬영 사진에서의 임상 성능은 검증하지 않았습니다. 문진 답변은 기록하지만 모델 입력으로 사용하지 않습니다.
 
 ## 주요 기능
 
@@ -14,7 +14,7 @@
 - **실시간 채팅**: 그룹방 생성·참여, 참여자 간 1:1 대화, 사진·PDF 전송
 - **마이페이지**: 내 분석 기록·작성한 글 확인 및 프로필 관리
 
-중증도와 세부 소견은 아토피에만 적용합니다. 실제 분석 기록이 없는 현재 상태에서는 매칭 목록이 비어 있는 것이 정상입니다.
+중증도와 세부 소견은 아토피에만 적용합니다. ‘정상 패턴’은 질환별 관리 정보와 매칭에서 제외하며, 기존 Mock 기록도 계속 매칭에서 제외합니다.
 
 ## 기술 구성
 
@@ -22,6 +22,7 @@
 | --- | --- |
 | 프론트엔드 | HTML, CSS, Vanilla JavaScript |
 | 백엔드 | Python, FastAPI |
+| 사진 분류 | ONNX Runtime CPU, NumPy |
 | 데이터베이스 | Supabase PostgreSQL |
 | 인증 | Supabase Auth |
 | 실시간 통신 | Supabase Realtime |
@@ -42,8 +43,12 @@ LifeData/
 ├── back/
 │   ├── main.py
 │   ├── model_adapter.py
+│   ├── checkpoints/
+│   │   ├── skin_densenet.onnx
+│   │   └── meta.json
 │   ├── care_guides.json
 │   ├── schema.sql
+│   ├── migrate_ai.sql
 │   ├── test_core.py
 │   └── test_rls.sql
 ├── .env.example
@@ -54,7 +59,7 @@ LifeData/
 
 ## 시작하기
 
-Python 3.11 이상과 Supabase 프로젝트가 필요합니다. 저장소를 내려받은 뒤 프로젝트 루트에서 아래 순서로 진행합니다.
+Python 3.12 이상과 Supabase 프로젝트가 필요합니다. 로컬 검증 환경은 Python 3.13입니다. 저장소를 내려받은 뒤 프로젝트 루트에서 아래 순서로 진행합니다.
 
 ### 1. 설치
 
@@ -86,6 +91,8 @@ cp .env.example .env
    - **Minimum password length: 6**
    - **Password requirements: 문자 조합 요구 없음**
 4. `supabase_realtime` publication에 `messages`, `attachments` 테이블이 포함되어 있는지 확인합니다. `attachments` Storage 버킷은 비공개로 유지합니다.
+
+기존 `main` 버전의 DB를 사용한다면 `schema.sql`을 다시 실행하지 않고 [back/migrate_ai.sql](back/migrate_ai.sql)을 한 번 실행해야 합니다. 분석 결과의 `NORMAL` 분류를 허용하고 정상 결과의 매칭 동의를 차단하는 변경이며, 기존 기록은 유지합니다. 브랜치를 바꿔도 Supabase는 같은 원격 DB이므로, 분리된 AI 테스트 프로젝트 사용을 권장합니다. 로컬 자동 테스트는 원격 DB에 결과를 저장하지 않습니다.
 
 서비스는 사용자에게 이메일을 받는 대신 `아이디@accounts.lifedata.invalid`를 내부 인증 식별자로 사용합니다. 인증 메일은 발송하지 않으며, 현재 비밀번호 찾기는 제공하지 않습니다.
 
@@ -137,23 +144,24 @@ AUTH_EMAIL_DOMAIN=accounts.lifedata.invalid
 
 관리 정보는 일반적인 참고 자료이며 의료진의 진단·치료를 대체하지 않습니다. 각 자료의 원문·저자·라이선스와 한국어 요약·재구성 사실을 화면에 표시합니다. CC BY-NC 자료를 포함하므로 원자료별 이용 조건을 확인해야 하며, 전체 관리 데이터를 하나의 자유이용 라이선스로 취급하지 않습니다.
 
-## AI 모델 연결
+## AI 모델 실행
 
-모델 호출은 [back/model_adapter.py](back/model_adapter.py)의 다음 함수에 분리되어 있습니다.
+모델 호출은 [back/model_adapter.py](back/model_adapter.py)에 분리되어 있습니다. `back/checkpoints`의 모델과 메타데이터를 사용하므로 별도 분석 API URL이나 Docker 서버는 필요하지 않습니다. 원본 학습·변환 코드는 실행하지 않습니다.
 
 ```python
 async def analyze(image: bytes, questionnaire: dict, direction: str) -> dict:
     ...
 ```
 
-실제 모델을 연결할 때 함수 내부를 Python 추론 함수 또는 외부 API 호출로 교체합니다. 반환값은 `disease_id`, `candidates`, `severity`, `findings`, `is_mock`, `model_version`, `score_label`, `notice` 형식을 유지합니다. 구체적인 예시는 해당 파일에서 확인할 수 있습니다.
+모델은 첫 분석 시 한 번 로드하고 CPU 스레드 1개로 실행합니다. 추론은 백그라운드 스레드에서 처리하며 동시 분석 요청에는 429를 반환합니다. 요청이 취소되어도 실행 중인 추론이 끝나기 전에는 다음 분석을 시작하지 않습니다. 현재 서버 구성은 worker 1개를 기준으로 합니다.
 
-- 질환 코드: `ACNE`, `AD`, `PSO`, `ROS`, `SD`
+- 질환 코드: `ACNE`, `AD`, `PSO`, `ROS`, `SD`, `NORMAL`
 - 후보 점수: 0–1 범위. 점수의 의미는 `score_label`로 전달
 - 아토피 외 질환: `severity`, `findings`는 `null`
-- 실제 모델 검증 후: `is_mock=false`와 모델 버전·안내 문구를 함께 설정
+- 아토피 중증도: 모델의 IGA 0–4를 `clear`, `almost_clear`, `mild`, `moderate`, `severe`로 대응
+- 새 추론 결과: `is_mock=false`, `model_version=skin-densenet-onnx-v1`
 
-아토피 중증도·세부 소견의 척도는 모델 담당자와 합의해야 합니다. 기존 Mock 기록은 실제 분석 기록으로 변환되지 않습니다.
+사진은 JPG·PNG·WebP, 5MB 이하, 최소 가로·세로 64px, 최대 1,600만 화소, 가로·세로 비율 4:1 이내를 지원합니다. 전처리는 전달받은 코드의 리사이즈·중앙 크롭·정규화 방식을 유지합니다. 정상 패턴 분류도 피부질환이 없음을 보장하지 않습니다. 기존 Mock 기록은 실제 분석 기록으로 변환되지 않습니다.
 
 ## 테스트
 

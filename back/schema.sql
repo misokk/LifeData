@@ -23,7 +23,7 @@ create table public.analyses (
   questionnaire jsonb not null,
   direction text not null check (direction in ('front','side')),
   photo_consent_at timestamptz not null,
-  disease_id text not null check (disease_id in ('ACNE','AD','PSO','ROS','SD')),
+  disease_id text not null check (disease_id in ('ACNE','AD','PSO','ROS','SD','NORMAL')),
   candidates jsonb not null,
   severity text check (severity in ('clear','almost_clear','mild','moderate','severe')),
   findings jsonb,
@@ -34,7 +34,8 @@ create table public.analyses (
   matching_consent boolean not null default false,
   matching_consent_at timestamptz,
   created_at timestamptz not null default now(),
-  check (disease_id = 'AD' or (severity is null and findings is null))
+  check (disease_id = 'AD' or (severity is null and findings is null)),
+  constraint analyses_normal_matching_check check (disease_id <> 'NORMAL' or not matching_consent)
 );
 create index on analyses(user_id,created_at desc);
 create table public.posts (

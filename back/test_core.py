@@ -1,6 +1,6 @@
 import io
 import unittest
-from unittest.mock import AsyncMock, patch
+from unittest.mock import AsyncMock, Mock, patch
 
 import httpx
 
@@ -101,15 +101,15 @@ class CoreTests(unittest.TestCase):
         self.assertEqual(self.client.post("/api/analyses", data=data, files={"file": ("bad.png", b"not an image", "image/png")}).status_code, 400)
         self.assertEqual(self.client.post("/api/analyses", data=data, files={"file": ("large.png", b"x" * (5 * 1024 * 1024 + 1), "image/png")}).status_code, 413)
 
-    def test_mock_result_stores_no_photo(self):
+    def test_real_model_result_stores_no_photo(self):
         self.signed_in()
         save = AsyncMock(side_effect=lambda *a, **kw: [kw["data"]])
         with patch("back.main.supabase", save):
             response = self.analysis_request()
         self.assertEqual(response.status_code, 200)
         result = response.json()
-        self.assertTrue(result["is_mock"])
-        self.assertIn("실제로 분석하지", result["notice"])
+        self.assertFalse(result["is_mock"])
+        self.assertIn("확정 진단이 아닙니다", result["notice"])
         self.assertNotIn("image", result)
         self.assertNotIn("photo_url", result)
         self.assertTrue(save.call_args.kwargs["admin"])
@@ -188,7 +188,7 @@ class CoreTests(unittest.TestCase):
 
     def test_model_cannot_override_result_owner(self):
         import asyncio
-        response = asyncio.run(analyze(b"", {}, "front"))
+        response = asyncio.run(analyze(photo(), {}, "front"))
         response["user_id"] = "another-user"
         self.assertNotIn("user_id", validate_prediction(response))
 
@@ -327,6 +327,91 @@ class CoreTests(unittest.TestCase):
             for _ in range(12):
                 self.assertEqual(self.client.post("/api/auth/login", json={"username": "qa_user", "password": "012345"}).status_code, 400)
         self.assertFalse(attempts["account:qa_user"])
+
+    def test_normal_has_no_invented_guides_or_matching(self):
+        self.assertEqual(self.client.get("/api/care-guides?disease_id=NORMAL").json()["cards"], [])
+        self.signed_in()
+        with patch("back.main.supabase", AsyncMock(return_value=[{"disease_id": "NORMAL"}])):
+            response = self.client.patch("/api/analyses/22222222-2222-2222-2222-222222222222/matching-consent", json={"consent": True})
+        self.assertEqual(response.status_code, 400)
+
+    def test_normal_is_not_a_community_disease(self):
+        self.signed_in()
+        self.assertEqual(self.client.post("/api/posts", json={"disease_id": "NORMAL", "title": "test", "content": "test"}).status_code, 422)
+
+
+class ModelTests(unittest.IsolatedAsyncioTestCase):
+    def test_all_six_classes_and_atopic_severity_mapping(self):
+        import json
+        import numpy as np
+        from back.model_adapter import CLASS_CODES, MODEL_DIR, predict
+        meta = json.loads((MODEL_DIR / "meta.json").read_text(encoding="utf-8"))
+        for index, name in enumerate(meta["classes"]):
+            disease = np.full((1, 6), .02, dtype=np.float32)
+            disease[0, index] = .9
+            iga = np.zeros((1, 5), dtype=np.float32)
+            iga[0, 3] = 1
+            signs = np.zeros((1, 4, 4), dtype=np.float32)
+            for sign in range(4):
+                signs[0, sign, 3-sign] = 1
+            session = Mock()
+            session.run.return_value = (disease, iga, signs)
+            with patch("back.model_adapter.load_model", return_value=(session, meta)):
+                result = validate_prediction(predict(photo()))
+            self.assertEqual(result["disease_id"], CLASS_CODES[name])
+            self.assertFalse(result["is_mock"])
+            self.assertAlmostEqual(result["candidates"][0]["score"], .9)
+            self.assertEqual(result["severity"], "moderate" if name == "아토피" else None)
+            self.assertEqual(list(result["findings"].values()) if result["findings"] else None, [3, 2, 1, 0] if name == "아토피" else None)
+
+    async def test_timeout_does_not_release_worker_lock_early(self):
+        import asyncio
+        import threading
+        from fastapi import HTTPException
+        from back.model_adapter import _inference_lock
+        started, finish = threading.Event(), threading.Event()
+
+        def slow_load():
+            started.set()
+            finish.wait(3)
+            raise HTTPException(503, "test stopped")
+
+        with patch("back.model_adapter.load_model", side_effect=slow_load):
+            task = asyncio.create_task(analyze(photo(), {}, "front"))
+            await asyncio.to_thread(started.wait, 2)
+            self.assertTrue(started.is_set())
+            task.cancel()
+            try:
+                with self.assertRaises(asyncio.CancelledError):
+                    await task
+                with self.assertRaises(HTTPException) as busy:
+                    await analyze(photo(), {}, "front")
+                self.assertEqual(busy.exception.status_code, 429)
+                self.assertTrue(_inference_lock.locked())
+            finally:
+                finish.set()
+                for _ in range(100):
+                    if not _inference_lock.locked():
+                        break
+                    await asyncio.sleep(.01)
+            self.assertFalse(_inference_lock.locked())
+
+    def test_extreme_image_ratio_is_rejected_before_resize(self):
+        from fastapi import HTTPException
+        from back.model_adapter import preprocess
+        with self.assertRaises(HTTPException) as error:
+            preprocess(Image.new("RGB", (64, 2048)), {"size": 384})
+        self.assertEqual(error.exception.status_code, 400)
+
+    def test_missing_model_returns_safe_error_and_releases_lock(self):
+        from fastapi import HTTPException
+        from back.model_adapter import predict, _inference_lock
+        with patch("back.model_adapter.load_model", side_effect=FileNotFoundError("PRIVATE_PATH")), self.assertLogs(level="ERROR"):
+            with self.assertRaises(HTTPException) as error:
+                predict(photo())
+        self.assertEqual(error.exception.status_code, 503)
+        self.assertNotIn("PRIVATE_PATH", error.exception.detail)
+        self.assertFalse(_inference_lock.locked())
 
 
 if __name__ == "__main__":

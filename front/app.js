@@ -10,7 +10,12 @@ const diseases = {
   ROS: "주사",
   SD: "지루피부염",
 };
-const shortNames = { ...diseases, AD: "아토피", SD: "지루" };
+const shortNames = {
+  ...diseases,
+  AD: "아토피",
+  SD: "지루",
+  NORMAL: "정상 패턴",
+};
 const pictures = {
   ACNE: "여드름",
   AD: "아토피",
@@ -303,7 +308,7 @@ function consentScreen() {
     ],
     ["3", "진단이 아닌 참고용", "결과는 의료 진단을 대신하지 않아요."],
   ];
-  return `<section class="consent-screen screen-column">${header("/questionnaire")}${steps(1, true)}<div class="screen-intro"><h1>사진을 쓰기 전에<strong>알려 드릴게요</strong></h1></div><div class="card-flat consent-card">${rows.map(([n, title, text]) => `<div class="consent-item"><span class="consent-icon"><img src="/image/사진동의${n}.png" alt=""></span><div><h2>${title}</h2><p>${text}</p></div></div>`).join("")}</div><label class="check-row"><input type="checkbox" id="photo-consent" ${state.consent ? "checked" : ""}><span>안내를 확인했고, 동의해요</span></label><p class="mock-caption">Mock 테스트 · 현재 사진을 실제로 분석하지 않아요.</p><div class="push-bottom">${primary(`동의하고 계속 ${icon("arrow")}`, "consent-next")}</div></section>`;
+  return `<section class="consent-screen screen-column">${header("/questionnaire")}${steps(1, true)}<div class="screen-intro"><h1>사진을 쓰기 전에<strong>알려 드릴게요</strong></h1></div><div class="card-flat consent-card">${rows.map(([n, title, text]) => `<div class="consent-item"><span class="consent-icon"><img src="/image/사진동의${n}.png" alt=""></span><div><h2>${title}</h2><p>${text}</p></div></div>`).join("")}</div><label class="check-row"><input type="checkbox" id="photo-consent" ${state.consent ? "checked" : ""}><span>안내를 확인했고, 동의해요</span></label><p class="mock-caption">사진 기반 AI 참고 분석 · 문진 답변은 분석에 반영되지 않아요.</p><div class="push-bottom">${primary(`동의하고 계속 ${icon("arrow")}`, "consent-next")}</div></section>`;
 }
 
 function photoScreen() {
@@ -325,7 +330,7 @@ function analyzing() {
       </svg>
       <img src="/image/사진분석.png" alt="">
     </div>
-    <p class="analysis-percentage" aria-live="off"><span id="analysis-percent">0</span>%<span class="mock-indicator" title="실제 모델 분석률이 아닌 Mock 요청 처리 단계 표시">Mock 테스트</span></p>
+    <p class="analysis-percentage" aria-live="off"><span id="analysis-percent">0</span>%<span class="mock-indicator" title="모델 내부의 추론 진행률이 아닌 분석 요청 처리 단계 표시">사진 기반 AI 분석</span></p>
     <h1>피부 패턴을<strong>비교하고 있어요</strong></h1>
     <p class="analysis-subtitle">잠시만 기다려 주세요</p>
     <ol class="card analysis-stages" aria-label="분석 요청 처리 단계">
@@ -425,14 +430,14 @@ async function resultScreen(id) {
             : ""
         }<p class="small muted spaced-top">${item.is_mock ? "임상 척도로 검증된 평가가 아닌 화면 테스트 예시예요." : "아토피에 한해 제공되는 참고 정보예요."}</p></div>`
       : "";
-  return `<section class="result-screen">${header(state.resultBack, deleteButton)}<div class="screen-intro"><h1>가장 비슷한 패턴은<strong>${shortNames[item.disease_id]}${["ACNE", "PSO"].includes(item.disease_id) ? "이에요" : "예요"}</strong></h1><p>${date(item.created_at)} ${item.is_mock ? "테스트" : "분석"}</p></div>${item.is_mock ? `<div class="mock-banner">${escape(item.notice)}</div>` : ""}<div class="score-card"><p class="score-label">${escape(item.score_label)}</p><p class="score-number">${score}%</p><small>${item.is_mock ? "실제 분석 점수·확률이 아닌 고정된 예시예요." : "모델이 제공한 점수이며 확정 진단을 뜻하지 않아요."}</small></div><h2 class="section-label">비슷한 패턴 TOP 3</h2><div class="card patterns">${candidates.map((c) => `<div class="pattern-row"><div class="row between"><span>${shortNames[c.disease_id] || escape(c.disease_id)}</span><span>${Math.round(c.score * 100)}%</span></div><progress value="${Number(c.score)}" max="1" aria-label="${shortNames[c.disease_id]} ${Math.round(c.score * 100)}퍼센트"></progress></div>`).join("")}</div>${severity}<h2 class="section-label">맞춤 관리 정보</h2><p class="section-description">해당 질환의 일반 관리 정보예요. 중증도별 권장 사항은 아니에요.</p><div class="stack">${guides.cards.slice(0, 4).map(careCard).join("")}</div>${
+  return `<section class="result-screen">${header(state.resultBack, deleteButton)}<div class="screen-intro"><h1>가장 비슷한 패턴은<strong>${shortNames[item.disease_id]}${["ACNE", "PSO", "NORMAL"].includes(item.disease_id) ? "이에요" : "예요"}</strong></h1><p>${date(item.created_at)} ${item.is_mock ? "테스트" : "분석"}</p></div><div class="${item.is_mock ? "mock-banner" : "note"}">${escape(item.notice)}</div><div class="score-card"><p class="score-label">${escape(item.score_label)}</p><p class="score-number">${score}%</p><small>${item.is_mock ? "실제 분석 점수·확률이 아닌 고정된 예시예요." : "모델이 제공한 점수이며 확정 진단을 뜻하지 않아요."}</small></div><h2 class="section-label">비슷한 패턴 TOP 3</h2><div class="card patterns">${candidates.map((c) => `<div class="pattern-row"><div class="row between"><span>${shortNames[c.disease_id] || escape(c.disease_id)}</span><span>${Math.round(c.score * 100)}%</span></div><progress value="${Number(c.score)}" max="1" aria-label="${shortNames[c.disease_id]} ${Math.round(c.score * 100)}퍼센트"></progress></div>`).join("")}</div>${severity}<h2 class="section-label">맞춤 관리 정보</h2><p class="section-description">${item.disease_id === "NORMAL" ? "정상 패턴에는 연결된 질환별 관리 정보가 없어요. 피부질환이 없다는 뜻은 아니에요." : "해당 질환의 일반 관리 정보예요. 중증도별 권장 사항은 아니에요."}</p><div class="stack">${guides.cards.slice(0, 4).map(careCard).join("")}</div>${
     guides.cards.length > 4
       ? `<details class="spaced-top"><summary class="link-button">관리 정보 모두 보기 (${guides.cards.length}개)</summary><div class="stack spaced-top">${guides.cards
           .slice(4)
           .map((c, i) => careCard(c, i + 4))
           .join("")}</div></details>`
       : ""
-  }${guides.scope_notice ? `<p class="footer-notice">${escape(guides.scope_notice)}</p>` : ""}<div class="note">${escape(guides.notice)}<br>비영리 교육용 · 출처 확인, 임상의 검토 전<br>한국어 요약·재구성 자료입니다.</div><button class="text-button matching-settings" data-action="matching-settings" data-id="${id}" data-enabled="${item.matching_consent}" data-mock="${item.is_mock}">사용자 매칭 설정${item.matching_consent ? " · 동의함" : ""}</button><button class="primary" data-action="result-community" data-value="${item.disease_id}">커뮤니티 확인하기 ${icon("arrow")}</button></section>`;
+  }${guides.scope_notice ? `<p class="footer-notice">${escape(guides.scope_notice)}</p>` : ""}<div class="note">${escape(guides.notice)}<br>비영리 교육용 · 출처 확인, 임상의 검토 전<br>한국어 요약·재구성 자료입니다.</div>${item.disease_id !== "NORMAL" ? `<button class="text-button matching-settings" data-action="matching-settings" data-id="${id}" data-enabled="${item.matching_consent}" data-mock="${item.is_mock}">사용자 매칭 설정${item.matching_consent ? " · 동의함" : ""}</button>` : ""}<button class="primary" data-action="result-community" data-value="${item.disease_id === "NORMAL" ? "" : item.disease_id}">커뮤니티 확인하기 ${icon("arrow")}</button></section>`;
 }
 
 function postCard(post) {
