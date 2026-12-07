@@ -628,27 +628,28 @@ textarea.input {
   min-height: calc(100dvh - 50px);
   display: flex;
   flex-direction: column;
-  padding: 45px 15px 0;
+  padding: 31px 15px 0;
 }
 .wordmark {
   text-align: center;
   font-size: 2.25rem;
   letter-spacing: 0.16em;
-  font-weight: 400;
-  margin: 19px 0 98px;
-  color: #4e5551;
+  font-weight: 300;
+  margin: 19px 0 84px;
+  color: #111;
 }
 .welcome h1 {
-  font-size: 1.5rem;
-  line-height: 1.6;
+  font-size: 1.6rem;
+  line-height: 1.45;
 }
 .welcome h1 strong {
-  font-size: 1.5rem;
+  font-size: clamp(1.25rem, 6.8vw, 1.6rem);
+  font-weight: 500;
 }
 .welcome .tagline {
-  font-size: 0.8rem;
+  font-size: 0.65rem;
   margin-top: 8px;
-  color: #60736b;
+  color: #333;
 }
 .welcome-art {
   display: block;
@@ -656,7 +657,7 @@ textarea.input {
   max-width: 100%;
   height: auto;
   align-self: center;
-  margin: 40px 0 30px;
+  margin: 48px 0 30px;
 }
 .welcome .push-bottom {
   padding-top: 0;

@@ -31,7 +31,7 @@ const ageGroups = [
   "40-49",
   "50-59",
   "60-69",
-  "70+",
+  "70-79",
 ];
 const severityNames = {
   clear: "깨끗함",
@@ -250,7 +250,7 @@ async function api(path, { method = "GET", body, auth = true } = {}) {
 }
 
 function welcome() {
-  return `<section class="welcome"><p class="wordmark">malgeum</p><h1>맑은 피부를 향한<strong>첫 기록</strong></h1><p class="tagline">문진과 사진 한 장으로,<br>나와 비슷한 피부 패턴을 찾아 드려요.</p><img class="welcome-art" src="/image/첫페이지.png" alt="다섯 피부 캐릭터가 함께 서 있는 모습"><div class="push-bottom">${primary("로그인", "go-login")}<p class="welcome-footer">계정이 없나요? <a href="#/signup">회원가입</a></p></div></section>`;
+  return `<section class="welcome"><p class="wordmark">odol todol</p><h1>오돌토돌,<strong>내 피부가 보내는 신호</strong></h1><p class="tagline">사진 한 장과 간단한 문진으로 내 피부 상태를 확인해보세요.</p><img class="welcome-art" src="/image/첫페이지.png" alt="다섯 피부 캐릭터가 함께 서 있는 모습"><div class="push-bottom">${primary("로그인", "go-login")}<p class="welcome-footer">계정이 없어요 <a href="#/signup">회원가입</a></p></div></section>`;
 }
 
 function authScreen(signup) {
@@ -278,15 +278,14 @@ function questionnaire() {
     "age_group",
     "나이",
     "02",
-    ageGroups.map((a) => [a, a === "70+" ? "70세 이상" : `${a}세`]),
-  )}${questionGroup("extent", "침범 범위", "03", [
-    ["one", "한 곳"],
-    ["some", "일부분"],
-    ["wide", "넓게"],
-  ])}${questionGroup("itchy", "가려움이 있나요?", "04", [
+    ageGroups.map((a) => [
+      a,
+      a === "60-69" || a === "70-79" ? a.replace("-", "세-") + "세" : `${a}세`,
+    ]),
+  )}${questionGroup("itchy", "가려움이 있나요?", "03", [
     ["true", "가려움"],
     ["false", "없음"],
-  ])}${questionGroup("onset", "언제부터 그랬나요?", "05", [
+  ])}${questionGroup("onset", "언제부터 그랬나요?", "04", [
     ["days", "며칠 전"],
     ["months", "몇 달 전"],
     ["years", "수 년 전"],
@@ -914,7 +913,7 @@ async function submitAnalysis() {
     return;
   }
   if (!state.photo) throw new Error("분석할 사진을 촬영하거나 선택해 주세요.");
-  if (Object.keys(state.answers).length !== 5) {
+  if (Object.keys(state.answers).length !== 4) {
     go("/questionnaire");
     throw new Error("문진을 먼저 완료해 주세요.");
   }
@@ -1099,8 +1098,8 @@ document.addEventListener("click", (event) => {
     close: closeOverlay,
     retry: render,
     "question-next": () => {
-      if (Object.keys(state.answers).length < 5)
-        toast("문진 항목 5개를 모두 선택해 주세요.");
+      if (Object.keys(state.answers).length < 4)
+        toast("문진 항목 4개를 모두 선택해 주세요.");
       else go("/consent");
     },
     "consent-next": () => {

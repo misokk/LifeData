@@ -31,7 +31,7 @@ EMAIL_DOMAIN = os.getenv("AUTH_EMAIL_DOMAIN", "accounts.lifedata.invalid")
 GUIDES = json.loads((ROOT / "back/care_guides.json").read_text(encoding="utf-8"))
 DISEASES = {d["disease_id"]: d["name_ko"] for d in GUIDES["diseases"]}
 DISEASES["NORMAL"] = "정상 패턴"
-AGES = ["0-5", "6-18", "19-29", "30-39", "40-49", "50-59", "60-69", "70+"]
+AGES = ["0-5", "6-18", "19-29", "30-39", "40-49", "50-59", "60-69", "70-79", "70+"]
 MAX_IMAGE = 5 * 1024 * 1024
 Image.MAX_IMAGE_PIXELS = 16_000_000
 attempts = defaultdict(deque)
@@ -169,7 +169,6 @@ class Profile(StrictModel):
 class Questionnaire(StrictModel):
     gender: str = Field(pattern=r"^(female|male)$")
     age_group: str
-    extent: str = Field(pattern=r"^(one|some|wide)$")
     itchy: bool
     onset: str = Field(pattern=r"^(days|months|years|birth)$")
 

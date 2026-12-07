@@ -11,7 +11,7 @@ from back.main import app, attempts, current_user, validate_prediction
 from back.model_adapter import analyze
 
 
-ANSWERS = '{"gender":"female","age_group":"19-29","extent":"some","itchy":true,"onset":"months"}'
+ANSWERS = '{"gender":"female","age_group":"19-29","itchy":true,"onset":"months"}'
 USER = {"id": "11111111-1111-1111-1111-111111111111", "token": "test-token"}
 
 
@@ -94,6 +94,15 @@ class CoreTests(unittest.TestCase):
         self.assertEqual(self.analysis_request(photo_consent="false").status_code, 400)
         self.assertEqual(self.analysis_request(questionnaire="{}").status_code, 422)
         self.assertEqual(self.analysis_request(direction="unknown").status_code, 400)
+
+    def test_four_question_answers_accept_70_to_79_without_extent(self):
+        self.signed_in()
+        save = AsyncMock(side_effect=lambda *args, **kwargs: [kwargs["data"]])
+        with patch("back.main.supabase", save):
+            response = self.analysis_request(questionnaire=ANSWERS.replace("19-29", "70-79"))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(set(response.json()["questionnaire"]), {"gender", "age_group", "itchy", "onset"})
+        self.assertEqual(response.json()["questionnaire"]["age_group"], "70-79")
 
     def test_upload_checks_file_content_and_size(self):
         self.signed_in()
