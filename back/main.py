@@ -32,7 +32,7 @@ GUIDES = json.loads((ROOT / "back/care_guides.json").read_text(encoding="utf-8")
 DISEASES = {d["disease_id"]: d["name_ko"] for d in GUIDES["diseases"]}
 DISEASES["NORMAL"] = "정상 패턴"
 AGES = ["0-5", "6-18", "19-29", "30-39", "40-49", "50-59", "60-69", "70-79", "70+"]
-MAX_IMAGE = 5 * 1024 * 1024
+MAX_FILE_SIZE = 4 * 1024 * 1024
 Image.MAX_IMAGE_PIXELS = 16_000_000
 attempts = defaultdict(deque)
 
@@ -51,8 +51,8 @@ app = FastAPI(title="LifeData · 맑음", lifespan=lifespan, docs_url=None, redo
 async def security_headers(request: Request, call_next):
     if request.method == "POST" and request.url.path in ("/api/analyses", "/api/attachments") and not request.headers.get("content-length", "").isdigit():
         return JSONResponse({"detail": "파일 용량을 확인할 수 없습니다. 브라우저에서 다시 전송해 주세요."}, status_code=411)
-    if request.headers.get("content-length", "").isdigit() and int(request.headers["content-length"]) > 6 * 1024 * 1024:
-        return JSONResponse({"detail": "한 번에 5MB 이하의 파일을 올려 주세요."}, status_code=413)
+    if request.headers.get("content-length", "").isdigit() and int(request.headers["content-length"]) > MAX_FILE_SIZE + 64 * 1024:
+        return JSONResponse({"detail": "요청이 너무 큽니다. 파일은 4MB 이하로 올려 주세요."}, status_code=413)
     response = await call_next(request)
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["Referrer-Policy"] = "same-origin"
@@ -227,9 +227,9 @@ async def own_analysis(analysis_id, user):
 
 
 async def image_bytes(file: UploadFile):
-    data = await file.read(MAX_IMAGE + 1)
-    if len(data) > MAX_IMAGE:
-        raise HTTPException(413, "사진은 5MB 이하로 올려 주세요.")
+    data = await file.read(MAX_FILE_SIZE + 1)
+    if len(data) > MAX_FILE_SIZE:
+        raise HTTPException(413, "사진은 4MB 이하로 올려 주세요.")
     try:
         with warnings.catch_warnings():
             warnings.simplefilter("error", Image.DecompressionBombWarning)
@@ -529,10 +529,10 @@ async def upload_attachment(file: UploadFile = File(), post_id: UUID | None = Fo
     rows = await supabase("GET", f"rest/v1/{target_table}", user["token"], params={"id": f"eq.{target_id}"})
     if not rows or rows[0]["author_id" if post_id else "sender_id"] != user["id"]:
         raise HTTPException(403, "본인이 작성한 항목에만 첨부할 수 있습니다.")
-    data = await file.read(MAX_IMAGE + 1)
+    data = await file.read(MAX_FILE_SIZE + 1)
     await file.close()
-    if len(data) > MAX_IMAGE or not data:
-        raise HTTPException(413, "첨부파일은 0바이트보다 크고 5MB 이하여야 합니다.")
+    if len(data) > MAX_FILE_SIZE or not data:
+        raise HTTPException(413, "첨부파일은 0바이트보다 크고 4MB 이하여야 합니다.")
     mime = "application/pdf"
     ext = "pdf"
     if post_id or not data.startswith(b"%PDF-"):
@@ -545,8 +545,8 @@ async def upload_attachment(file: UploadFile = File(), post_id: UUID | None = Fo
             img.convert("RGB").save(out, format="JPEG", quality=85)
             data = out.getvalue()
         mime, ext = "image/jpeg", "jpg"
-    if len(data) > MAX_IMAGE:
-        raise HTTPException(413, "변환된 사진이 5MB를 초과합니다. 더 작은 사진을 사용해 주세요.")
+    if len(data) > MAX_FILE_SIZE:
+        raise HTTPException(413, "변환된 사진이 4MB를 초과합니다. 더 작은 사진을 사용해 주세요.")
     path = f"{uuid4()}.{ext}"
     await supabase("POST", f"storage/v1/object/attachments/{path}", admin=True, content=data, content_type=mime)
     try:

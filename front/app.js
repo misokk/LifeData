@@ -3,6 +3,7 @@ import { useChatClient, watchRoom, stopChat } from "./chat.js";
 const app = document.querySelector("#app");
 const nav = document.querySelector("#navigation");
 const overlay = document.querySelector("#overlay");
+const MAX_FILE_SIZE = 4 * 1024 * 1024;
 const diseases = {
   ACNE: "여드름",
   AD: "아토피피부염",
@@ -311,7 +312,7 @@ function consentScreen() {
 }
 
 function photoScreen() {
-  return `<section class="photo-screen screen-column">${header("/consent")}${steps(1)}<div class="screen-intro"><h1>사진은 어떻게<strong>준비할까요?</strong></h1></div><div class="photo-options"><button class="photo-option ${state.photoMode === "camera" ? "selected" : ""}" data-action="camera"><span class="consent-icon">${icon("camera")}</span><strong>촬영</strong><small>지금 바로 찍기</small></button><button class="photo-option ${state.photoMode === "upload" ? "selected" : ""}" data-action="pick-photo"><span class="consent-icon"><img src="/image/업로드.png" alt=""></span><strong>업로드</strong><small>앨범에서 고르기</small></button></div><div class="field"><span>어느 방향 사진인가요?</span><p class="small muted">정면 또는 측면 중 하나를 골라 주세요.</p><div class="segmented spaced-top"><button data-action="direction" data-value="front" class="${state.direction === "front" ? "active" : ""}" aria-pressed="${state.direction === "front"}">정면</button><button data-action="direction" data-value="side" class="${state.direction === "side" ? "active" : ""}" aria-pressed="${state.direction === "side"}">측면</button></div><p class="photo-help">밝은 곳에서, 앞머리와 안경은 치우고, 화장은 지운 상태로<br>사진을 찍어 주세요.</p><p class="upload-constraints">JPG·PNG·WebP · 최대 5MB</p></div><input id="analysis-file" type="file" accept="image/jpeg,image/png,image/webp" hidden><div id="camera-area"></div><div id="photo-selected">${photoPreview()}</div><div class="push-bottom">${primary(`다음 ${icon("arrow")}`, "analyze")}</div></section>`;
+  return `<section class="photo-screen screen-column">${header("/consent")}${steps(1)}<div class="screen-intro"><h1>사진은 어떻게<strong>준비할까요?</strong></h1></div><div class="photo-options"><button class="photo-option ${state.photoMode === "camera" ? "selected" : ""}" data-action="camera"><span class="consent-icon">${icon("camera")}</span><strong>촬영</strong><small>지금 바로 찍기</small></button><button class="photo-option ${state.photoMode === "upload" ? "selected" : ""}" data-action="pick-photo"><span class="consent-icon"><img src="/image/업로드.png" alt=""></span><strong>업로드</strong><small>앨범에서 고르기</small></button></div><div class="field"><span>어느 방향 사진인가요?</span><p class="small muted">정면 또는 측면 중 하나를 골라 주세요.</p><div class="segmented spaced-top"><button data-action="direction" data-value="front" class="${state.direction === "front" ? "active" : ""}" aria-pressed="${state.direction === "front"}">정면</button><button data-action="direction" data-value="side" class="${state.direction === "side" ? "active" : ""}" aria-pressed="${state.direction === "side"}">측면</button></div><p class="photo-help">밝은 곳에서, 앞머리와 안경은 치우고, 화장은 지운 상태로<br>사진을 찍어 주세요.</p><p class="upload-constraints">JPG·PNG·WebP · 최대 4MB</p></div><input id="analysis-file" type="file" accept="image/jpeg,image/png,image/webp" hidden><div id="camera-area"></div><div id="photo-selected">${photoPreview()}</div><div class="push-bottom">${primary(`다음 ${icon("arrow")}`, "analyze")}</div></section>`;
 }
 function photoPreview() {
   return state.photo
@@ -895,10 +896,10 @@ async function startCamera() {
 function choosePhoto(file) {
   if (!file) return;
   if (
-    file.size > 5 * 1024 * 1024 ||
+    file.size > MAX_FILE_SIZE ||
     !["image/jpeg", "image/png", "image/webp"].includes(file.type)
   )
-    throw new Error("5MB 이하의 JPG·PNG·WebP 사진을 선택해 주세요.");
+    throw new Error("4MB 이하의 JPG·PNG·WebP 사진을 선택해 주세요.");
   clearPhoto();
   state.photo = file;
   state.photoURL = URL.createObjectURL(file);
@@ -1386,10 +1387,10 @@ document.addEventListener("change", (event) => {
         break;
       }
       if (
-        file.size > 5 * 1024 * 1024 ||
+        file.size > MAX_FILE_SIZE ||
         !["image/jpeg", "image/png", "image/webp"].includes(file.type)
       ) {
-        toast("5MB 이하의 JPG·PNG·WebP 사진을 사용해 주세요.");
+        toast("4MB 이하의 JPG·PNG·WebP 사진을 사용해 주세요.");
         continue;
       }
       state.postFiles.push({ file, url: URL.createObjectURL(file) });
@@ -1401,12 +1402,12 @@ document.addEventListener("change", (event) => {
     const file = target.files[0];
     if (
       file &&
-      (file.size > 5 * 1024 * 1024 ||
+      (file.size > MAX_FILE_SIZE ||
         !["image/jpeg", "image/png", "image/webp", "application/pdf"].includes(
           file.type,
         ))
     ) {
-      toast("5MB 이하의 사진 또는 PDF를 선택해 주세요.");
+      toast("4MB 이하의 사진 또는 PDF를 선택해 주세요.");
       target.value = "";
       return;
     }

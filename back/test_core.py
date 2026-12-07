@@ -108,7 +108,41 @@ class CoreTests(unittest.TestCase):
         self.signed_in()
         data = {"questionnaire": ANSWERS, "direction": "front", "photo_consent": "true"}
         self.assertEqual(self.client.post("/api/analyses", data=data, files={"file": ("bad.png", b"not an image", "image/png")}).status_code, 400)
-        self.assertEqual(self.client.post("/api/analyses", data=data, files={"file": ("large.png", b"x" * (5 * 1024 * 1024 + 1), "image/png")}).status_code, 413)
+        self.assertEqual(self.client.post("/api/analyses", data=data, files={"file": ("invalid.png", b"x" * (4 * 1024 * 1024), "image/png")}).status_code, 400)
+        self.assertEqual(self.client.post("/api/analyses", data=data, files={"file": ("large.png", b"x" * (4 * 1024 * 1024 + 1), "image/png")}).status_code, 413)
+
+    def test_request_limit_keeps_multipart_below_vercel_limit(self):
+        from back.main import MAX_FILE_SIZE
+        with patch("back.main.analyze", AsyncMock()) as model:
+            response = self.client.post("/api/analyses", content=b"", headers={"Content-Length": str(MAX_FILE_SIZE + 64 * 1024 + 1)})
+        self.assertEqual(response.status_code, 413)
+        self.assertIn("4MB", response.json()["detail"])
+        model.assert_not_awaited()
+
+    def test_pdf_attachment_accepts_four_mb_and_rejects_one_byte_over(self):
+        from back.main import MAX_FILE_SIZE
+        self.signed_in()
+        writes = []
+
+        async def database(method, path, token=None, data=None, **kwargs):
+            if method == "GET":
+                return [{"sender_id": USER["id"]}]
+            writes.append(path)
+            if path.startswith("storage/"):
+                self.assertEqual(len(kwargs["content"]), MAX_FILE_SIZE)
+                return {}
+            return [{"id": "attachment-id", **data}]
+
+        pdf = b"%PDF-1.4\n" + b"x" * (MAX_FILE_SIZE - len(b"%PDF-1.4\n"))
+        with patch("back.main.supabase", database):
+            response = self.client.post("/api/attachments", data={"message_id": "22222222-2222-2222-2222-222222222222"}, files={"file": ("test.pdf", pdf, "application/pdf")})
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.json()["size"], MAX_FILE_SIZE)
+            self.assertEqual(len(writes), 2)
+            writes.clear()
+            response = self.client.post("/api/attachments", data={"message_id": "22222222-2222-2222-2222-222222222222"}, files={"file": ("test.pdf", pdf + b"x", "application/pdf")})
+        self.assertEqual(response.status_code, 413)
+        self.assertFalse(writes)
 
     def test_real_model_result_stores_no_photo(self):
         self.signed_in()
