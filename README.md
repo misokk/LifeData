@@ -54,7 +54,7 @@ LifeData/
 ├── .env.example
 ├── .gitignore
 ├── .python-version
-├── pyproject.toml
+├── app.py
 ├── vercel.json
 ├── requirements.txt
 └── README.md
@@ -182,11 +182,13 @@ DB 권한 검증은 **별도의 빈 테스트 프로젝트**에서 `schema.sql`�
 
 1. 이 브랜치의 변경을 GitHub에 올리고 Vercel에서 저장소를 Import합니다.
 2. Framework Preset은 **FastAPI**, Root Directory는 저장소 루트로 설정합니다. Build Command와 Output Directory는 별도로 덮어쓰지 않습니다. 실행 명령을 `uvicorn`으로 지정할 필요도 없습니다.
-3. 배포할 브랜치가 **`feat/vercel-deploy`**인지 확인합니다. 기본 Production Branch가 `main`이면 프로젝트의 Git 설정에서 배포할 브랜치로 변경합니다.
+3. 배포할 브랜치가 **`feat/vercel-deploy`**인지 확인합니다. 기본 Production Branch가 `main`이면 Settings → Environments → Production → Branch Tracking에서 변경합니다.
 4. Environment Variables에 `.env.example`의 네 변수를 등록합니다. Preview와 Production에서 사용할 값을 각각 설정하며 `.env` 파일은 업로드하지 않습니다.
 5. 배포 후 `/api/health`, 첫 화면, 로그인, 사진 분석, 커뮤니티 첨부, 그룹·1:1 채팅을 확인합니다. 실시간 메시지는 브라우저가 Supabase Realtime에 직접 연결합니다.
 
-[pyproject.toml](pyproject.toml)은 FastAPI 진입점을 `back.main:app`으로 지정하고, [.python-version](.python-version)은 Python 3.13을 선택합니다. 의존성은 기존 `requirements.txt`로 설치합니다. [vercel.json](vercel.json)은 함수 최대 실행 시간을 60초로 설정하고 환경변수 파일·개발 자료·테스트·SQL을 함수 번들에서 제외합니다. `front/`, `back/care_guides.json`, `back/checkpoints/`는 실행에 필요하므로 포함합니다.
+[app.py](app.py)는 `back.main`의 FastAPI 앱을 Vercel의 표준 진입점으로 노출하고, [.python-version](.python-version)은 Python 3.13을 선택합니다. 의존성은 `requirements.txt` 한 곳에서 관리하며 `pyproject.toml`은 사용하지 않습니다. [vercel.json](vercel.json)은 함수 최대 실행 시간을 60초로 설정하고 환경변수 파일·개발 자료·테스트·SQL을 함수 번들에서 제외합니다. `front/`, `back/care_guides.json`, `back/checkpoints/`는 실행에 필요하므로 포함합니다.
+
+의존성 누락 오류로 설정을 수정한 뒤에는 최신 커밋으로 배포하고, 필요하면 Redeploy에서 기존 Build Cache 사용을 해제합니다. Build Logs에서 `requirements.txt`의 패키지가 설치되는지 확인하고, Runtime Logs에 `ModuleNotFoundError`가 없는지 확인합니다.
 
 Vercel의 기본 요청 본문 한도는 4.5MB입니다. multipart 부가 용량을 고려해 분석 사진과 커뮤니티·채팅 첨부는 파일당 **4MB(4 × 1024 × 1024바이트)**로 제한합니다. 게시글의 여러 사진은 한 장씩 별도 요청으로 전송합니다. Supabase의 기존 파일 저장 한도는 변경하지 않으므로 추가 SQL 실행은 필요하지 않습니다. [Vercel 요청 크기 제한](https://vercel.com/docs/functions/limitations#request-body-size)
 
