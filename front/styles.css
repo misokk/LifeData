@@ -44,7 +44,7 @@ body.modal-open {
   --green-dark: #43786d;
   --mint: #c7dcd5;
   --lime: #eff5dc;
-  --paper: #f8f9f6;
+  --paper: #f7f7f5;
   --line: #e5e9e4;
   --shadow: 0 9px 20px #233b3210;
   --radius: 22px;
@@ -52,7 +52,7 @@ body.modal-open {
   font-size: 16px;
   font-weight: 400;
   color: var(--ink);
-  background: #e9eeea;
+  background: #282828;
 }
 * {
   box-sizing: border-box;
@@ -168,15 +168,15 @@ small,
   pointer-events: none;
   background:
     radial-gradient(
-      ellipse 180px 220px at 103% -1%,
-      #e8eff5 5%,
-      transparent 80%
+      ellipse 150px 180px at 105% -3%,
+      #eef2f6 88%,
+      transparent 100%
     ),
-    radial-gradient(ellipse 180px 160px at 0 29%, #f3f5e9 10%, transparent 90%),
+    radial-gradient(ellipse 130px 150px at -5% 29%, #f4f6ec 88%, transparent 100%),
     radial-gradient(
-      ellipse 280px 300px at 110% 78%,
-      #edf3ee 20%,
-      transparent 75%
+      ellipse 150px 175px at 110% 84%,
+      #eff4ef 88%,
+      transparent 100%
     );
 }
 .app-shell:is(
@@ -188,19 +188,19 @@ small,
   ):before {
   background:
     radial-gradient(
-      ellipse 230px 245px at 15% -2%,
-      #eaf0f5 20%,
-      transparent 85%
+      ellipse 200px 175px at 10% -2%,
+      #eef2f6 88%,
+      transparent 100%
     ),
     radial-gradient(
-      ellipse 220px 210px at 112% 32%,
-      #f2f4e7 25%,
-      transparent 80%
+      ellipse 160px 145px at 112% 30%,
+      #f4f6ec 88%,
+      transparent 100%
     ),
     radial-gradient(
-      ellipse 230px 260px at -20% 88%,
-      #edf3ed 25%,
-      transparent 80%
+      ellipse 150px 140px at -8% 81%,
+      #eff4ef 88%,
+      transparent 100%
     );
 }
 #app {
@@ -628,27 +628,28 @@ textarea.input {
   min-height: calc(100dvh - 50px);
   display: flex;
   flex-direction: column;
-  padding: 45px 15px 0;
+  padding: 31px 15px 0;
 }
 .wordmark {
   text-align: center;
   font-size: 2.25rem;
   letter-spacing: 0.16em;
-  font-weight: 400;
-  margin: 19px 0 98px;
-  color: #4e5551;
+  font-weight: 300;
+  margin: 19px 0 84px;
+  color: #111;
 }
 .welcome h1 {
-  font-size: 1.5rem;
-  line-height: 1.6;
+  font-size: 1.6rem;
+  line-height: 1.45;
 }
 .welcome h1 strong {
-  font-size: 1.5rem;
+  font-size: clamp(1.25rem, 6.8vw, 1.6rem);
+  font-weight: 500;
 }
 .welcome .tagline {
-  font-size: 0.8rem;
+  font-size: 0.65rem;
   margin-top: 8px;
-  color: #60736b;
+  color: #333;
 }
 .welcome-art {
   display: block;
@@ -656,7 +657,7 @@ textarea.input {
   max-width: 100%;
   height: auto;
   align-self: center;
-  margin: 40px 0 30px;
+  margin: 48px 0 30px;
 }
 .welcome .push-bottom {
   padding-top: 0;

@@ -30,7 +30,8 @@ SECRET_KEY = os.getenv("SUPABASE_SECRET_KEY", "")
 EMAIL_DOMAIN = os.getenv("AUTH_EMAIL_DOMAIN", "accounts.lifedata.invalid")
 GUIDES = json.loads((ROOT / "back/care_guides.json").read_text(encoding="utf-8"))
 DISEASES = {d["disease_id"]: d["name_ko"] for d in GUIDES["diseases"]}
-AGES = ["0-5", "6-18", "19-29", "30-39", "40-49", "50-59", "60-69", "70+"]
+DISEASES["NORMAL"] = "정상 패턴"
+AGES = ["0-5", "6-18", "19-29", "30-39", "40-49", "50-59", "60-69", "70-79", "70+"]
 MAX_IMAGE = 5 * 1024 * 1024
 Image.MAX_IMAGE_PIXELS = 16_000_000
 attempts = defaultdict(deque)
@@ -168,7 +169,6 @@ class Profile(StrictModel):
 class Questionnaire(StrictModel):
     gender: str = Field(pattern=r"^(female|male)$")
     age_group: str
-    extent: str = Field(pattern=r"^(one|some|wide)$")
     itchy: bool
     onset: str = Field(pattern=r"^(days|months|years|birth)$")
 
@@ -353,14 +353,13 @@ async def create_analysis(questionnaire: str = Form(), direction: str = Form(), 
         answers = Questionnaire.model_validate_json(questionnaire).model_dump()
     except ValueError:
         raise HTTPException(422, "문진 항목을 모두 선택해 주세요.")
-    data = await image_bytes(file)
     try:
+        data = await image_bytes(file)
         result = await asyncio.wait_for(analyze(data, answers, direction), timeout=30)
     except (TimeoutError, httpx.RequestError):
         raise HTTPException(503, "분석을 완료하지 못했습니다. 다시 시도해 주세요.")
     finally:
         await file.close()
-        del data
     result = validate_prediction(result)
     row = {"user_id": user["id"], "questionnaire": answers, "direction": direction,
            "photo_consent_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), **result}
@@ -389,7 +388,9 @@ async def delete_analysis(analysis_id: UUID, user=Depends(current_user)):
 
 @app.patch("/api/analyses/{analysis_id}/matching-consent")
 async def matching_consent(analysis_id: UUID, body: Consent, user=Depends(current_user)):
-    await own_analysis(analysis_id, user)
+    analysis = await own_analysis(analysis_id, user)
+    if analysis["disease_id"] == "NORMAL" and body.consent:
+        raise HTTPException(400, "정상 패턴 결과는 질환 기반 사용자 매칭에 사용하지 않습니다.")
     await rpc("set_matching_consent", {"analysis_id": str(analysis_id), "enabled": body.consent}, user)
     return {"consent": body.consent}
 

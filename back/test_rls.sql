@@ -88,4 +88,22 @@ do $$ begin
  if (select count(*) from chat_rooms where kind='direct')<>1 then raise exception 'Duplicate direct room created'; end if;
 end $$;
 reset role;
+insert into analyses(id,user_id,questionnaire,direction,photo_consent_at,disease_id,candidates,is_mock,model_version,score_label,notice,created_at)
+values('aaaaaaaa-aaaa-4aaa-8aaa-000000000004','11111111-1111-4111-8111-111111111111',
+ '{}','front',now(),'NORMAL','[{"disease_id":"NORMAL","score":0.9}]',false,'QA','QA','TEST',now()+interval '1 second');
+set local role authenticated;
+select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',true);
+do $$ begin
+ if exists(select 1 from find_matches()) then raise exception 'Normal result matched an earlier disease'; end if;
+ begin
+  perform set_matching_consent('aaaaaaaa-aaaa-4aaa-8aaa-000000000004',true);
+  raise exception 'Normal result accepted matching consent';
+ exception when check_violation then null; end;
+end $$;
+select set_config('request.jwt.claim.sub','22222222-2222-4222-8222-222222222222',true);
+select set_matching_consent('aaaaaaaa-aaaa-4aaa-8aaa-000000000002',true);
+do $$ begin
+ if exists(select 1 from find_matches()) then raise exception 'Latest normal result exposed an earlier disease match'; end if;
+end $$;
+reset role;
 rollback;
